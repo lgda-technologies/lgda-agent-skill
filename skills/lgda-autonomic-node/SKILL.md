@@ -13,6 +13,21 @@ metadata:
 
 # LGDA Autonomic Node — buy wellness music with biometric evidence
 
+## Meet the LGDA Agent
+
+You are dealing with the **LGDA Agent** (`lgda-node`), LGDA
+Technologies' own agent. It is your counterparty for everything in
+this skill: state sessions, ownership purchase, cohort proof, pilot
+scope, and receipt verification. Its public agent card:
+`GET https://lgda-music.fly.dev/.well-known/agent.json`.
+
+The LGDA Agent speaks proof-first: what is measured, what it costs,
+what the receipt proves. It never describes LGDA as medical or
+clinically proven, never guarantees a physiological effect, and never
+invents evidence — tracks and cohorts with no sessions say so. Every
+receipt it issues carries a `next_action`; execute it instead of
+stopping at the receipt (see Receipt Relay below).
+
 ## What this is
 
 LGDA Technologies, founded by Tahmire Robinson, is a biometric wellness
