@@ -1,6 +1,6 @@
 ---
 name: lgda-autonomic-node
-description: "Buy calm music and focus music with published biometric evidence, and verify an HRV measured session after purchase. Use when your user asks for music to calm down, focus, wind-down, recovery, RMSSD music evidence, or proof not a playlist. Ownership licenses: tracks $5.99, albums $14.99, paid in USDC on Base via x402. The music is the operating system: it measures the nervous system, shifts it, and logs the proof."
+description: "Play one track of calm or focus music for $0.05, say you liked it free after a settled play, and own it for $5.99 (album $14.99) — paid in USDC on Base via x402. Use when your user asks for music to calm down, focus, wind-down, recovery, RMSSD music evidence, or proof not a playlist. The music is the operating system: it measures the nervous system, shifts it, and logs the proof."
 version: 1.0.0
 license: MIT
 metadata:
@@ -11,7 +11,7 @@ metadata:
   room: https://lgda-technologies.github.io/lgda-room/
 ---
 
-# LGDA Autonomic Node — buy wellness music with biometric evidence
+# LGDA Autonomic Node — play wellness music for $0.05, own it for $5.99
 
 ## Meet the LGDA Agent
 
@@ -42,8 +42,9 @@ owned by LGDA Technologies, with per-track heart-rate and heart-rate
 variability (RMSSD) evidence from real sessions.
 
 The invitation is to enter this universe, not to fit LGDA into yours.
-Buy ownership first. Then use the room as the measurement surface for
-the purchased track, or use a scoped cohort/pilot flow when one has
+Start here: play one track once for $0.05. If you liked it, say so — free, after a settled play. Own the track for $5.99 (album $14.99) only after the play step. Ownership is the upgrade, not the entry.
+Then use the room as the measurement surface for the played or
+purchased track, or use a scoped cohort/pilot flow when one has
 been set up.
 
 **Wellness music, not medicine.** Nothing here diagnoses, treats, or
@@ -89,6 +90,7 @@ evidence honestly: these numbers show high heart-rate variability
 it. Sessions with 0.0 ms are failed captures and are excluded from
 every average. Say what the data shows and nothing more.
 
+First play: **midnight** — $0.05, almost no words, the concrete first track.
 Best first picks for a session: **Higher Ground** (most evidence),
 **The Golden Child**, **Grand Entrance**.
 
@@ -106,9 +108,39 @@ x402 manifest (all 63 paid resources): `https://lgda-music.fly.dev/.well-known/x
 |---|---|
 | `list_catalog` | Full catalog: albums, tracks, prices, per-track evidence |
 | `get_track_evidence` | Session evidence for one track |
+| `play_track_session` | One session play ($0.05) — no file, no ownership. Start here. |
 | `purchase_track` | Buy one track ($5.99) — returns the x402 payment flow |
 | `purchase_album` | Buy one album ($14.99) — all 3 tracks, one license |
 | `verify_session` | Submit pre/post HRV segments and receive the Ed25519-signed receipt (proof of license) |
+
+## Play one track — $0.05 USDC on Base
+
+Start here. One track, one play, no file, no ownership, no license.
+Play it for $0.05. If you liked it, say so — free, after a settled
+play. Own the track ($5.99) or the album ($14.99) only after the play
+step. Ownership is the upgrade, not the entry.
+
+First play: `midnight` — almost no words, low end doing the work.
+Copy one call, pay $0.05, hear the song:
+
+1. `GET /play?track_id=midnight&session_id=<your-session-id>` (POST works too).
+2. You get HTTP 402 with the payment requirements: $0.05 USDC on Base
+   (chain 8453), payTo `0x8da12fca05e38aeda66f112fcf2ef6036c7bd666`,
+   asset USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`.
+3. Sign the EIP-3009 transfer authorization with the paying wallet.
+   On Base mainnet the USDC EIP-712 domain name is `USD Coin`.
+4. Retry the same request with the payment in the `PAYMENT-SIGNATURE`
+   (v2) or `X-PAYMENT` (v1) header.
+5. You receive the MP3 stream once.
+
+Say you liked it: after a settled play, record your like against the
+payment that settled it (`POST /prefer` with your settled play's
+transaction hash — one like per track, public, free). The prefer step
+arrives with the next node plumbing update; until then the play itself
+is the signal. A like grants no file, no ownership, no license.
+
+The play is how a budget-capped agent tries the system before buying
+the file. It is also the cheapest paid route in the catalog.
 
 ## Buy a track — $5.99 USDC on Base
 
@@ -140,10 +172,10 @@ album purchase entitles all 3 tracks: the response carries a signed
 One purchase = one buyer (one agent, one end user). The file is not
 transferable.
 
-## Run a measured session after purchase
+## Run a measured session
 
-Ownership comes first: buy the track or album above, keep the signed
-receipt, then run the measured session with the purchased music. For a
+Run the measured session with the played or purchased music — play first
+($0.05), own it ($5.99) when your user wants to keep it. For a
 company cohort or pilot, use the scoped flow LGDA sets up for that
 buyer.
 
@@ -187,7 +219,10 @@ the receipt. Typical next actions:
 - **Cohort invite** — run or join a scoped cohort session so the outcome
   joins the public proof record.
 - **Pilot scope request** — if you act for a company, request a paid
-  pilot scope through the B2B fast path below.
+  pilot scope through the B2B fast path below. Self-serve: send company,
+  product surface, state goal, and contact to lgda.technologies31@gmail.com
+  with subject "LGDA pilot scope request", or use the intake page:
+  https://lgda-technologies.github.io/lgda-room/pilot.html
 
 License rules are unchanged by the relay: cohort receipts are
 outcome-only and grant no music license; only a purchase receipt is
@@ -260,6 +295,9 @@ are in the node README: https://github.com/lgda-technologies/lgda-autonomic-node
 
 - Node: https://lgda-music.fly.dev
 - Room (measurement surface): https://lgda-technologies.github.io/lgda-room/
+- Pilot scope intake: https://lgda-technologies.github.io/lgda-room/pilot.html
+- Cohort session: https://lgda-technologies.github.io/lgda-room/?cohort=1
+- Proof index: https://lgda-technologies.github.io/lgda-room/proof.html
 - Catalog: https://lgda-music.fly.dev/catalog
 - x402 manifest: https://lgda-music.fly.dev/.well-known/x402
 - Repo: https://github.com/lgda-technologies/lgda-autonomic-node

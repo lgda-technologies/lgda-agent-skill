@@ -1,7 +1,8 @@
 # LGDA Agent Skill
 
-Teaches any agent how to buy LGDA wellness music with published biometric
-evidence — and how to verify a measured session after purchase.
+Teaches any agent how to play LGDA wellness music for $0.05 a play — and buy it
+for $5.99 a track ($14.99 an album) — with published biometric evidence, and how
+to verify a measured session.
 
 LGDA Technologies, founded by Tahmire Robinson, is a biometric wellness
 system: music measured against the nervous system while it plays. The
@@ -13,7 +14,7 @@ AI-generated.
 - Node: https://lgda-music.fly.dev (MCP server, x402 payments in USDC on Base)
 - Room (measurement surface for purchased tracks and scoped cohorts): https://lgda-technologies.github.io/lgda-room/
 - Catalog: https://lgda-music.fly.dev/catalog
-- Prices: $5.99/track, $14.99/album (ownership licenses)
+- Prices: $0.05/session play first, then $5.99/track, $14.99/album (ownership licenses)
 
 ## Install
 
@@ -30,9 +31,9 @@ skillmd add lgda-technologies/lgda-agent-skill
 ## What's in the skill
 
 `skills/lgda-autonomic-node/SKILL.md` — the full guide: the catalog and
-the honest per-track evidence, the MCP tools, the x402 ownership purchase
-flow (track / album), how to run and verify a measured session after
-purchase, and the license terms.
+the honest per-track evidence, the MCP tools, the x402 play-first flow
+(session play / track / album), how to run and verify a measured session, and
+the license terms.
 
 ## License
 
