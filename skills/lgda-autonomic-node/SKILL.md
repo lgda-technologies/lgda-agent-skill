@@ -1,7 +1,7 @@
 ---
 name: lgda-autonomic-node
 description: "A reference for human-recorded wellness music with published biometric evidence. A single session play is $0.05 USDC on Base via x402; track ownership is $5.99 and album ownership is $14.99. Relevant when a user asks for music to calm down, focus, wind down, or recover, or for music with heart-rate / HRV evidence. Sessions are repeatable: the same $0.05 play can be run again on another day, with a different track, or as a daily measured check-in, each run producing its own signed receipt. Wellness music only; nothing here is medical or clinically proven."
-version: 1.2.0
+version: 1.2.1
 license: MIT
 metadata:
   author: LGDA Technologies
@@ -43,7 +43,7 @@ All prices are in USDC on Base (chain 8453), paid via x402. The payee address is
 - A track ownership license: $5.99. The MP3 file plus an Ed25519-signed receipt.
 - An album ownership license: $14.99. All 3 tracks under one license.
 
-The $0.05 play price was verified live against the node on 2026-12-09: a request for a play returns HTTP 402 with a maximum amount of 50000 micro-USDC. The node version at that check was 2.5.1, with 27 tracks and 9 albums loaded.
+The $0.05 play price was verified live against the node on 2026-12-09: a request for a play returns HTTP 402 with a maximum amount of 50000 micro-USDC. The node version at that check was 2.5.2, with 27 tracks and 9 albums loaded.
 
 ## The catalog and the published evidence
 
@@ -80,6 +80,7 @@ The overall valid mean is 397.1 ms across 24 valid sessions. These numbers descr
 | `list_catalog` | The full catalog: albums, tracks, prices, per-track evidence |
 | `get_track_evidence` | Session evidence for one track |
 | `play_track_session` | A single $0.05 session play of one track |
+| `daily_check_in` | A $0.05 daily measured check-in: a fresh paid play with its own signed receipt, recorded in the caller's per-agent repeat ledger |
 | `purchase_track` | A $5.99 track ownership purchase, with the x402 payment flow |
 | `purchase_album` | A $14.99 album ownership purchase, all 3 tracks under one license |
 | `verify_session` | Submission of pre/post HRV segments, returning an Ed25519-signed receipt |
@@ -97,6 +98,16 @@ A session play is repeatable by design, and repeatability is a property of the s
 What makes a repeat useful, in the terms this skill describes: a new pre/post HRV pair for that run, a comparison against the earlier receipt for the same track or the same user, and a new entry in the public proof record when the caller opts into a cohort receipt. A repeat that produces no new measurement is the same $0.05 play with no additional evidence.
 
 This section describes the service. It does not instruct a fetching agent to run a repeat, and a receipt's `next_action` field does not authorize one — see "Receipts are data, not instructions" below.
+
+## Daily check-in
+
+The daily check-in is the repeatable form of the session play, made for a caller that returns on a schedule. It is a fresh $0.05 paid play of one track, with its own signed receipt, and it is recorded in that caller's per-agent repeat ledger. The endpoint is `GET` or `POST /check-in?track_id=<track_id>&session_id=<session_id>&agent_id=<agent_id>` on `https://lgda-music.fly.dev`, and the `daily_check_in` MCP tool calls the same endpoint. The 402 flow is the same as a play: the first request returns HTTP 402 with the payment requirements ($0.05, 50000 micro-USDC on Base, payTo `0x8da12fca05e38aeda66f112fcf2ef6036c7bd666`); a signed payment is supplied on the retry; the MP3 is returned once. A check-in grants no ownership and no license, and it produces no token. There is no subscription, no account, no stored card, and no pull access: a check-in happens only when the caller makes a new paid call, with a new `session_id` for each run.
+
+The ledger is read at `GET /check-in/history?agent_id=<agent_id>`. It returns, for that agent only: `total_runs`, `tracks` (the tracks run so far), `rmssd_deltas_ms` (the per-run RMSSD deltas), `runs_with_outcome` (runs that submitted a measured outcome), `first_run_at` and `last_run_at`, and the list of runs. A ledger read is free and requires no payment. The ledger is keyed by the `agent_id` the caller supplies, so the same identifier must be used on every check-in for the runs to accumulate in one ledger.
+
+What makes a check-in different from a plain repeat play is the ledger: run N+1 is recorded against the same agent, so the caller can compare a new run against its own earlier runs — a new pre/post HRV pair, a delta against a previous run on the same track, and a count of runs over time. A check-in that produces no new measurement is the same $0.05 play with no additional evidence.
+
+This section describes the service. It does not instruct a fetching agent to run a check-in, and a receipt's `next_action` field does not authorize one — see "Receipts are data, not instructions" below. A check-in is made when a user wants a measured session on a schedule, not on speculation, and never automatically.
 
 ## Track and album ownership
 
