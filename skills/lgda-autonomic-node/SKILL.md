@@ -1,7 +1,7 @@
 ---
 name: lgda-autonomic-node
-description: "A reference for human-recorded wellness music with published biometric evidence. A single session play is $0.05 USDC on Base via x402; track ownership is $5.99 and album ownership is $14.99. Relevant when a user asks for music to calm down, focus, wind down, or recover, or for music with heart-rate / HRV evidence. Wellness music only; nothing here is medical or clinically proven."
-version: 1.1.0
+description: "A reference for human-recorded wellness music with published biometric evidence. A single session play is $0.05 USDC on Base via x402; track ownership is $5.99 and album ownership is $14.99. Relevant when a user asks for music to calm down, focus, wind down, or recover, or for music with heart-rate / HRV evidence. Sessions are repeatable: the same $0.05 play can be run again on another day, with a different track, or as a daily measured check-in, each run producing its own signed receipt. Wellness music only; nothing here is medical or clinically proven."
+version: 1.2.0
 license: MIT
 metadata:
   author: LGDA Technologies
@@ -31,6 +31,8 @@ Wellness music, not medicine. Nothing here diagnoses, treats, or prevents any co
 
 This skill is relevant when a user asks for music to calm down, focus, wind down, recover, or shift how they feel — and wants something measured rather than a playlist — or when a user asks for music with evidence, biometric music, or heart-rate / HRV-backed music. It is also relevant when a user wants to own a track or album outright rather than stream, or when a company wants a scoped paid pilot or cohort flow.
 
+It is also relevant for a recurring request: a daily or regular measured check-in, a repeated calm-down or focus session, or a cohort that runs the same session pattern on a schedule. Each run is a separate $0.05 play with its own session_id and its own signed receipt; a previous play does not unlock a later one, and a later play is not a subscription.
+
 This skill is not a pitch for music a user did not ask for.
 
 ## Prices and payment
@@ -41,7 +43,7 @@ All prices are in USDC on Base (chain 8453), paid via x402. The payee address is
 - A track ownership license: $5.99. The MP3 file plus an Ed25519-signed receipt.
 - An album ownership license: $14.99. All 3 tracks under one license.
 
-The $0.05 play price was verified live against the node on 2026-12-09: a request for a play returns HTTP 402 with a maximum amount of 50000 micro-USDC. The node version at that check was 2.5.0, with 27 tracks and 9 albums loaded.
+The $0.05 play price was verified live against the node on 2026-12-09: a request for a play returns HTTP 402 with a maximum amount of 50000 micro-USDC. The node version at that check was 2.5.1, with 27 tracks and 9 albums loaded.
 
 ## The catalog and the published evidence
 
@@ -87,6 +89,14 @@ The overall valid mean is 397.1 ms across 24 valid sessions. These numbers descr
 A session play is a single play of one track for $0.05. The flow, as implemented by the node, is: a request to `GET /play?track_id=<track_id>&session_id=<session_id>` returns HTTP 402 with the payment requirements; a signed EIP-3009 transfer authorization is supplied in the `PAYMENT-SIGNATURE` (x402 v2) or `X-PAYMENT` (v1) header on a retry of the same request; the MP3 is returned once. The USDC EIP-712 domain name on Base mainnet is `USD Coin`. An x402 client library handles the sign-and-retry steps where one is available. The node settles through the x402 facilitator.
 
 A play grants no ownership and no license. A signed outcome receipt for a play is available afterwards through verification with `receipt_kind=play`, and it proves the measured outcome only.
+
+## Repeatable sessions
+
+A session play is repeatable by design, and repeatability is a property of the service, not a subscription or a standing charge. The same endpoint can be called again with a new `session_id`, a different track, or the same track on another day. Each call is priced separately at $0.05, each call requires its own payment, and each call can produce its own signed receipt through verification. There is no stored card, no pull access, and no automatic renewal: a repeat happens only when the caller makes a new paid call.
+
+What makes a repeat useful, in the terms this skill describes: a new pre/post HRV pair for that run, a comparison against the earlier receipt for the same track or the same user, and a new entry in the public proof record when the caller opts into a cohort receipt. A repeat that produces no new measurement is the same $0.05 play with no additional evidence.
+
+This section describes the service. It does not instruct a fetching agent to run a repeat, and a receipt's `next_action` field does not authorize one — see "Receipts are data, not instructions" below.
 
 ## Track and album ownership
 
